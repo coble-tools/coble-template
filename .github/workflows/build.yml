@@ -3,7 +3,8 @@ name: Build and publish
 # Runs on every push to main, or by hand:
 # 1. conda on 4 platforms
 # 2. docker and singularity on linux, from the exact export of the conda build
-# 3. if everything passed, publishes them as "latest" in the packages of this repo
+# 3. if everything passed, publishes them as "latest" in the packages of this repo:
+#    REPO (docker), REPO-sif and REPO-sif-arm64 (singularity)
 
 on:
   push:
@@ -76,15 +77,17 @@ jobs:
       fail-fast: false
       matrix:
         container: [docker, apptainer]
-        # To leave out arm64, delete it here, its three lines below, and in the publish job
+        # To leave out arm64, delete it here, its four lines below, in the publish job, and in version.yml
         arch: [amd64, arm64]
         include:
           - arch: amd64
             platform: linux-64
             runner: ubuntu-24.04
+            sif: sif
           - arch: arm64
             platform: linux-aarch64
             runner: ubuntu-24.04-arm
+            sif: sif-arm64
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
@@ -121,7 +124,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y "./$DEB"
 
-      # The package has the same name as this repo, in lower case
+      # The packages are named after this repo, in lower case
       - name: Set the image name
         run: echo "IMAGE=$(echo "ghcr.io/$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
 
@@ -143,7 +146,7 @@ jobs:
           SIF="$(basename "$IMAGE")-main-${{ matrix.arch }}.sif"
           apptainer exec "$SIF" validate.sh
           echo "$GITHUB_PAT" | apptainer registry login --username "$GITHUB_ACTOR" --password-stdin oras://ghcr.io
-          apptainer push "$SIF" "oras://$IMAGE:main-sif-${{ matrix.arch }}"
+          apptainer push "$SIF" "oras://$IMAGE-${{ matrix.sif }}:main"
 
       - name: Save the Dockerfile, def and logs
         if: always()
@@ -164,13 +167,12 @@ jobs:
           IMAGE=$(echo "ghcr.io/$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
           echo "$GITHUB_PAT" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE:main-amd64" "$IMAGE:main-arm64"
-          for ARCH in amd64 arm64; do
-            oras tag "$IMAGE:main-sif-$ARCH" "latest-sif-$ARCH"
-          done
+          oras tag "$IMAGE-sif:main" latest
+          oras tag "$IMAGE-sif-arm64:main" latest
           {
             echo "### Published"
             echo '```bash'
             echo "docker pull $IMAGE:latest"
-            echo "singularity pull oras://$IMAGE:latest-sif-amd64"
+            echo "singularity pull oras://$IMAGE-sif:latest"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

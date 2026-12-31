@@ -55,10 +55,9 @@ jobs:
         run: |
           IMAGE=$(echo "ghcr.io/$GH_REPO" | tr '[:upper:]' '[:lower:]')
           echo "$GH_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          oras repo tags "$IMAGE" | grep '^latest' > tags.txt
-          while read -r TAG; do
-            oras tag "$IMAGE:$TAG" "${TAG/latest/$VERSION}"
-          done < tags.txt
+          for PACKAGE in "$IMAGE" "$IMAGE-sif" "$IMAGE-sif-arm64"; do
+            oras tag "$PACKAGE:latest" "$VERSION"
+          done
 
       - name: Make the release
         run: |

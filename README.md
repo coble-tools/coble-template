@@ -30,17 +30,25 @@ Nothing is built again. The images already published from `main` are given the v
 ## Get the images
 The images are under **Packages** on the page of your repository, and are named after it in lower case. For this repository:
 
+| Package | What it is |
+|---|---|
+| `coble-template` | Docker, for Intel/AMD and ARM |
+| `coble-template-sif` | Singularity, for Intel/AMD, which is most clusters |
+| `coble-template-sif-arm64` | Singularity, for ARM clusters, where `uname -m` shows `aarch64` |
+
 ```bash
 # Docker
 docker pull ghcr.io/coble-tools/coble-template:latest
 
-# Singularity, on Intel (use arm64 for ARM)
-singularity pull my-env.sif oras://ghcr.io/coble-tools/coble-template:latest-sif-amd64
+# Singularity
+singularity pull my-env.sif oras://ghcr.io/coble-tools/coble-template-sif:latest
 ```
 
-For a version, use the number in place of `latest`, such as `1.0.0` or `1.0.0-sif-amd64`.
+For a version, use its number in place of `latest`, such as `1.0.0`. The tags starting with `main` are used by the build and can be ignored.
 
-If other people cannot download them, the package may be private. Open the package, then **Package settings**, **Change visibility**.
+GitHub shows a `docker pull` command on every package. For packages with `sif` in the name, use `singularity pull` as above instead.
+
+If other people cannot download them, the packages may be private. For each one, open the package, then **Package settings**, **Change visibility**.
 
 ## Build it on your own computer
 ```bash
