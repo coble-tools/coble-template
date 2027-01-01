@@ -1,6 +1,6 @@
 #####################################################
 # COBLE:Reproducible environment, (c) ICR 2026
-# coble build --recipe recipe.cbl --validate validate/validate.sh --val-folder validate
+# coble build --recipe recipe.cbl --validate validate/validate.sh
 #####################################################
 coble:
   - environment: my-env

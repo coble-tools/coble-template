@@ -22,7 +22,7 @@ concurrency:
 
 env:
   GITHUB_PAT: ${{ github.token }}
-  VALIDATE: --validate validate/validate.sh --val-folder validate
+  VALIDATE: --validate validate/validate.sh
 
 jobs:
   conda:

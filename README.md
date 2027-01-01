@@ -5,7 +5,7 @@ Build a reproducible environment from one recipe with [COBLE](https://coble-tool
 ## Start your own
 1. Click **Use this template** at the top of this page, then **Create a new repository**.
 2. Edit `recipe.cbl`: change the environment name and list your packages.
-3. Edit `validate/validate.sh` to load your packages, so you know that they work.
+3. Edit `validate/validate.sh` to load your packages, so you know that they work. If it needs other files, put them in the `validate` folder and add `--val-folder validate` to the `VALIDATE` line in `.github/workflows/build.yml`.
 4. Push to `main`.
 
 The [COBLE documentation](https://coble-tools.github.io/coble/) explains what can go in a recipe.
@@ -53,7 +53,7 @@ If other people cannot download them, the packages may be private. For each one,
 ## Build it on your own computer
 ```bash
 conda install rachelsa::coble
-coble build --recipe recipe.cbl --validate validate/validate.sh --val-folder validate
+coble build --recipe recipe.cbl --validate validate/validate.sh
 conda activate my-env
 validate.sh
 ```
