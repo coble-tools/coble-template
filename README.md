@@ -50,6 +50,18 @@ GitHub shows a `docker pull` command on every package. For packages with `sif` i
 
 If other people cannot download them, the packages may be private. For each one, open the package, then **Package settings**, **Change visibility**.
 
+## Archive it with a DOI
+For a publication, [Zenodo](https://zenodo.org) keeps a permanent copy and gives it a DOI:
+1. Sign in to Zenodo with GitHub, open **GitHub** in the account menu, and switch on your repository. It must be public. Do this **before** you release, as earlier releases are not archived.
+2. Run **Release a version**, as above. Zenodo archives the files in the repository, including the recipe and validation script, and gives them a DOI.
+3. Zenodo does not copy the images or the exports. Download the exports from the GitHub release and the Singularity image for that version, and upload them to Zenodo as a new record:
+   ```bash
+   singularity pull my-env-1.0.0.sif oras://ghcr.io/coble-tools/coble-template-sif:1.0.0
+   ```
+4. Link the two records to each other, under **Related works** on Zenodo.
+
+Cite the DOI of the version you used.
+
 ## Build it on your own computer
 ```bash
 conda install rachelsa::coble
